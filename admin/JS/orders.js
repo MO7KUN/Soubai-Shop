@@ -1,5 +1,64 @@
 let apiUrl = window.API_BASE
 
+// Order workflow statuses (values must match the backend)
+const ORDER_STATUSES = [
+    { value: 'En attente', label: 'قيد المعالجة', cls: 'bg-yellow-50 border-yellow-300 text-yellow-800' },
+    { value: 'Confirmé', label: 'تم التأكيد', cls: 'bg-blue-50 border-blue-300 text-blue-800' },
+    { value: 'En livraison', label: 'قيد التوصيل', cls: 'bg-indigo-50 border-indigo-300 text-indigo-800' },
+    { value: 'Livré', label: 'تم التوصيل', cls: 'bg-green-50 border-green-300 text-green-800' },
+    { value: 'Annulé', label: 'تم الالغاء', cls: 'bg-red-50 border-red-300 text-red-800' },
+    { value: 'Retourné', label: 'مرتجع', cls: 'bg-gray-100 border-gray-400 text-gray-800' },
+];
+const statusLabel = (v) => (ORDER_STATUSES.find(s => s.value === v) || {}).label || v || '---';
+const statusClass = (v) => (ORDER_STATUSES.find(s => s.value === v) || {}).cls || 'bg-gray-100 border-gray-300';
+
+// Moroccan numbers: 06XXXXXXXX / 07XXXXXXXX -> 2126XXXXXXXX for wa.me
+function toWhatsappNumber(phone) {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.length === 10 && digits.startsWith('0')) digits = '212' + digits.slice(1);
+    return digits;
+}
+
+// Pre-filled order confirmation message
+function whatsappLink(order) {
+    const name = order.client?.name || '';
+    const msg = `السلام عليكم ${name}،\n` +
+        `شكراً على طلبكم من متجر السباعي 🌿\n` +
+        `رقم الطلب: ${order.id}\n` +
+        `المبلغ الإجمالي: ${order.total_price} درهم (الدفع عند الاستلام)\n\n` +
+        `المرجو تأكيد الطلب بالرد بـ "نعم" لنقوم بإرساله في أقرب وقت. شكراً 🙏`;
+    return `https://wa.me/${toWhatsappNumber(order.client?.phone)}?text=${encodeURIComponent(msg)}`;
+}
+
+// Show the status history of an order
+async function showOrderHistory(orderId) {
+    Swal.fire({ title: 'جاري التحميل...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+        const response = await fetch(apiUrl + `/order/${orderId}`, {
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        });
+        if (!response.ok) throw new Error('تعذر جلب سجل الطلب');
+        const order = await response.json();
+        const rows = (order.status_history || []).map(h => `
+            <tr class="border-b">
+                <td class="p-2 whitespace-nowrap" dir="ltr">${h.at ? new Date(h.at.replace(' ', 'T')).toLocaleString() : '---'}</td>
+                <td class="p-2">${h.from ? statusLabel(h.from) + ' ← ' : ''}<b>${statusLabel(h.to)}</b></td>
+                <td class="p-2">${h.by || '---'}</td>
+            </tr>`).join('');
+        Swal.fire({
+            title: `سجل الطلب رقم ${orderId}`,
+            width: 650,
+            html: rows
+                ? `<table class="w-full text-right text-sm"><thead><tr class="bg-gray-100"><th class="p-2">التاريخ</th><th class="p-2">الحالة</th><th class="p-2">بواسطة</th></tr></thead><tbody>${rows}</tbody></table>`
+                : 'لا يوجد سجل لهذا الطلب (طلب قديم).',
+            confirmButtonText: 'إغلاق',
+        });
+    } catch (e) {
+        Swal.fire({ icon: 'error', title: 'خطأ', text: e.message });
+    }
+}
+
 async function getOrders() {
     let allOrders = [];
     const tbody = document.getElementById('ordersTableBody');
@@ -26,33 +85,38 @@ async function getOrders() {
                             <td class="px-6 py-4 text-center">${order.id || '---'}</td>
                             <td class="px-6 py-4 text-center">${order.client?.name || '---'}</td>
                             <td class="px-6 py-4 text-center">
-                            <select id="orderStatusSelector" class="bg-gray-100 p-2 rounded-lg border border-gray-300 focus:outline-none            focus:ring-2 focus:ring-blue-300" onchange="changeOrderStatus(${order.id}, this)"
+                            <select class="order-status-select p-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-300 ${statusClass(order.status)}" onchange="changeOrderStatus(${order.id}, this)"
                             data-previous-value="${order.status}">
-                                <option value="En attente" ${order.status == 'En attente' ? "selected" : ""}>قيد المعالجة</option>
-                                <option value="Confirmé" ${order.status == 'Confirmé' ? "selected" : ""}>تم التأكيد</option>
-                                <option value="Livré" ${order.status == 'Livré' ? "selected" : ""}>تم التوصيل</option>
-                                <option value="Annulé" ${order.status == 'Annulé' ? "selected" : ""}>تم الالغاء</option>
+                                ${ORDER_STATUSES.map(s => `<option value="${s.value}" ${order.status == s.value ? "selected" : ""}>${s.label}</option>`).join('')}
                             </select>
                             </td>
                             <td class="px-6 py-4 text-center" dir="ltr">${order.total_price} DH</td>
                             <td class="px-6 py-4 text-center">${new Date(order.created_at).toLocaleDateString()}</td>
                             <td class="p-3 border-b text-center whitespace-nowrap">
-                                <button onclick="window.open('newOrder.php?action=edit&order=${order.id}','_self')"
+                                <button onclick="window.open('newOrder.php?action=edit&order=${order.id}','_self')" title="تعديل"
                                     class="bg-blue-500 text-white text-center px-2 py-1 rounded-full hover:bg-blue-600">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button onclick="deleteOrder(${order.id})"
+                                <button onclick="deleteOrder(${order.id})" title="حذف"
                                     class="bg-red-500 text-white text-center px-2 py-1 rounded-full hover:bg-red-600">
                                     <i class="fas fa-trash"></i>
                                 </button>
-                                <a href="tel:${order.client?.phone}"
+                                <button onclick="showOrderHistory(${order.id})" title="سجل الحالات"
+                                    class="bg-gray-500 text-white text-center px-2 py-1 rounded-full hover:bg-gray-600">
+                                    <i class="fas fa-history"></i>
+                                </button>
+                                <a href="orderSlip.html?id=${order.id}" target="_blank" title="طباعة وصل الطلب"
+                                    class="bg-purple-500 text-white text-center px-2 py-1 rounded-full hover:bg-purple-600">
+                                    <i class="fas fa-print"></i>
+                                </a>
+                                <a href="tel:${order.client?.phone}" title="اتصال"
                                     class="bg-cyan-400 text-white text-center ml-2 px-1 py-1 rounded-full hover:bg-cyan-600">
                                     <i class="fas fa-phone"></i>
                                 </a>
-                                <a href="https://wa.me/${order.client?.phone}" target="_blank"
+                                <a href="${whatsappLink(order)}" target="_blank" title="تأكيد عبر واتساب"
                                     class="bg-green-500 text-white text-center  px-2 py-1 rounded-full hover:bg-green-600">
                                     <i class="fab fa-whatsapp"></i>
-                                </a> 
+                                </a>
                             </td>
                         </tr>
                     `;
@@ -187,6 +251,9 @@ async function changeOrderStatus(orderId, selectElement) {
         const data = await response.json().catch(() => ({})); // Handle potential invalid JSON response
 
         if (response.ok) {
+            // Remember the new value and recolor the select
+            selectElement.dataset.previousValue = selectElement.value;
+            selectElement.className = `order-status-select p-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-300 ${statusClass(selectElement.value)}`;
             return Swal.fire({
                 icon: "success",
                 title: "تم التحديث",
@@ -195,6 +262,9 @@ async function changeOrderStatus(orderId, selectElement) {
                 showConfirmButton: false,
             });
         }
+
+        // Failed: put the select back to its previous status
+        selectElement.value = previousValue;
 
         // Handle specific error cases
         if (response.status === 404) {
@@ -214,6 +284,7 @@ async function changeOrderStatus(orderId, selectElement) {
 
     } catch (error) {
         console.error("❌ حدث خطأ:", error);
+        selectElement.value = previousValue;
         Swal.fire({
             icon: "error",
             title: "خطأ",

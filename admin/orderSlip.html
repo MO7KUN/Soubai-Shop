@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <script src="../config.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>وصل الطلب - Soubai Shop</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Tajawal', Tahoma, Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111; }
+        .toolbar { max-width: 148mm; margin: 16px auto; display: flex; gap: 8px; justify-content: center; }
+        .toolbar button { padding: 8px 18px; border: 0; border-radius: 8px; cursor: pointer; font-size: 15px; }
+        .btn-print { background: #16a34a; color: #fff; }
+        .btn-close { background: #e5e7eb; }
+        /* A5 slip, readable when printed and taped on a parcel */
+        .slip { width: 148mm; min-height: 150mm; margin: 0 auto 24px; background: #fff; padding: 10mm; border: 1px solid #ddd; }
+        .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 6px; }
+        .head h1 { margin: 0; font-size: 22px; }
+        .order-no { font-size: 20px; font-weight: bold; direction: ltr; }
+        .muted { color: #555; font-size: 13px; }
+        .box { border: 2px solid #111; border-radius: 6px; padding: 8px 10px; margin: 12px 0; font-size: 16px; line-height: 1.8; }
+        .box b { display: inline-block; min-width: 70px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { border: 1px solid #999; padding: 6px; text-align: right; }
+        th { background: #f0f0f0; }
+        .num { direction: ltr; text-align: center; white-space: nowrap; }
+        .total { margin-top: 10px; font-size: 20px; font-weight: bold; text-align: center; border: 2px dashed #111; padding: 8px; }
+        .foot { margin-top: 14px; text-align: center; font-size: 13px; }
+        .error { max-width: 148mm; margin: 40px auto; padding: 16px; background: #fee2e2; color: #991b1b; border-radius: 8px; text-align: center; }
+        @page { size: A5; margin: 6mm; }
+        @media print {
+            body { background: #fff; }
+            .toolbar { display: none; }
+            .slip { border: 0; margin: 0; width: auto; min-height: 0; padding: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <button class="btn-print" onclick="window.print()">🖨️ طباعة</button>
+        <button class="btn-close" onclick="window.close()">إغلاق</button>
+    </div>
+    <div id="slip"><p style="text-align:center">جاري التحميل...</p></div>
+
+    <script>
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const money = (n) => Number(n || 0).toFixed(2) + ' DH';
+
+        async function loadSlip() {
+            const container = document.getElementById('slip');
+            const id = new URLSearchParams(location.search).get('id');
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+
+            if (!token) { location.href = 'index.html'; return; }
+            if (!id) { container.innerHTML = '<div class="error">رقم الطلب غير موجود</div>'; return; }
+
+            try {
+                const res = await fetch(window.API_BASE + '/order/' + encodeURIComponent(id), {
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token },
+                });
+                if (res.status === 401) { location.href = 'index.html'; return; }
+                if (!res.ok) throw new Error(res.status === 404 ? 'الطلب غير موجود' : 'تعذر تحميل الطلب');
+                const o = await res.json();
+
+                const lines = (o.ordered_products || []).map((l, i) => {
+                    const name = (l.product?.label || '---') + (l.variant ? ' - ' + l.variant.libelle : '');
+                    return `<tr>
+                        <td class="num">${i + 1}</td>
+                        <td>${esc(name)}${l.product?.ref ? `<div class="muted">${esc(l.product.ref)}</div>` : ''}</td>
+                        <td class="num">${esc(l.qte)}</td>
+                        <td class="num">${money(l.price)}</td>
+                        <td class="num">${money(l.price * l.qte)}</td>
+                    </tr>`;
+                }).join('');
+
+                const date = new Date((o.date_order || o.created_at || '').replace(' ', 'T'));
+
+                container.innerHTML = `
+                <div class="slip">
+                    <div class="head">
+                        <div>
+                            <h1>متجر السباعي</h1>
+                            <div class="muted">sbaishop.net</div>
+                        </div>
+                        <div style="text-align:left">
+                            <div class="order-no">#${esc(o.id)}</div>
+                            <div class="muted">${isNaN(date) ? '' : date.toLocaleDateString('fr-MA')}</div>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <div><b>الزبون:</b> ${esc(o.client?.name || '---')}</div>
+                        <div><b>الهاتف:</b> <span dir="ltr">${esc(o.client?.tel || '---')}</span></div>
+                        <div><b>المدينة:</b> ${esc(o.client?.city || '---')}</div>
+                    </div>
+
+                    <table>
+                        <thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>الثمن</th><th>المجموع</th></tr></thead>
+                        <tbody>${lines || '<tr><td colspan="5" style="text-align:center">لا توجد منتجات</td></tr>'}</tbody>
+                    </table>
+
+                    <div class="total">المبلغ المطلوب عند الاستلام: <span dir="ltr">${money(o.total)}</span></div>
+
+                    <div class="foot">شكراً لثقتكم 🌿 — للاستفسار يرجى التواصل معنا عبر واتساب</div>
+                </div>`;
+
+                document.title = `وصل الطلب #${o.id}`;
+                // Open the print dialog automatically
+                setTimeout(() => window.print(), 300);
+            } catch (e) {
+                container.innerHTML = `<div class="error">${esc(e.message)}</div>`;
+            }
+        }
+
+        loadSlip();
+    </script>
+</body>
+
+</html>

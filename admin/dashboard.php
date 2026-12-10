@@ -85,6 +85,48 @@
             </div>
         </div>
 
+        <!-- Business KPIs -->
+        <div class="bg-white rounded-lg shadow mb-6 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-chart-line text-yellow-400"></i> مؤشرات الأداء</h2>
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <select id="kpiPreset" class="border rounded-lg p-2">
+                        <option value="7">آخر 7 أيام</option>
+                        <option value="30" selected>آخر 30 يوم</option>
+                        <option value="month">هذا الشهر</option>
+                        <option value="90">آخر 90 يوم</option>
+                        <option value="custom">فترة مخصصة</option>
+                    </select>
+                    <input type="date" id="kpiFrom" class="border rounded-lg p-2">
+                    <span>←</span>
+                    <input type="date" id="kpiTo" class="border rounded-lg p-2">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                <div class="bg-green-50 rounded-lg p-3"><p class="text-gray-500 text-sm">رقم المعاملات (مسلّم)</p><p class="text-xl font-bold" dir="ltr" id="kpiRevenue">--</p></div>
+                <div class="bg-emerald-50 rounded-lg p-3"><p class="text-gray-500 text-sm">الربح</p><p class="text-xl font-bold" dir="ltr" id="kpiProfit">--</p><p class="text-xs text-gray-500" id="kpiMargin"></p></div>
+                <div class="bg-blue-50 rounded-lg p-3"><p class="text-gray-500 text-sm">متوسط قيمة الطلب</p><p class="text-xl font-bold" dir="ltr" id="kpiAov">--</p></div>
+                <div class="bg-yellow-50 rounded-lg p-3"><p class="text-gray-500 text-sm">عدد الطلبات</p><p class="text-xl font-bold" id="kpiOrders">--</p></div>
+                <div class="bg-indigo-50 rounded-lg p-3"><p class="text-gray-500 text-sm">نسبة التأكيد</p><p class="text-xl font-bold" id="kpiConfirm">--</p></div>
+                <div class="bg-teal-50 rounded-lg p-3"><p class="text-gray-500 text-sm">نسبة التوصيل</p><p class="text-xl font-bold" id="kpiDelivery">--</p></div>
+                <div class="bg-red-50 rounded-lg p-3"><p class="text-gray-500 text-sm">نسبة الإرجاع</p><p class="text-xl font-bold" id="kpiReturn">--</p></div>
+                <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-500 text-sm">حسب الحالة</p><div class="text-xs leading-5" id="kpiByStatus">--</div></div>
+            </div>
+            <p class="text-xs text-orange-600 mb-3 hidden" id="kpiMissingCost"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="font-bold text-gray-700 mb-2">أفضل المدن</h3>
+                    <table class="w-full text-right text-sm"><thead><tr class="bg-gray-100"><th class="p-2">المدينة</th><th class="p-2 text-center">الطلبات</th><th class="p-2 text-center">المبلغ</th></tr></thead><tbody id="kpiCities"></tbody></table>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-700 mb-2">أفضل المنتجات</h3>
+                    <table class="w-full text-right text-sm"><thead><tr class="bg-gray-100"><th class="p-2">المنتج</th><th class="p-2 text-center">الكمية</th><th class="p-2 text-center">المبلغ</th></tr></thead><tbody id="kpiProducts"></tbody></table>
+                </div>
+            </div>
+        </div>
+
         <!-- Recent Orders Table -->
         <div class="bg-white rounded-lg shadow">
             <h2 class="p-4 text-xl font-bold text-gray-800">الطلبات
