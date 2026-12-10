@@ -2,5 +2,5 @@
 window.API_BASE = (function () {
     const host = window.location.hostname;
     const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.test');
-    return isLocal ? 'http://e_sahara.test/api' : 'https://api.sbaishop.com/api';
+    return isLocal ? 'http://e_sahara.test/api' : 'https://api.sbaishop.net/api';
 })();
