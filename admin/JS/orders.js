@@ -1,4 +1,4 @@
-let apiUrl = "https://sbaishop.com/api"
+let apiUrl = window.API_BASE
 
 async function getOrders() {
     let allOrders = [];

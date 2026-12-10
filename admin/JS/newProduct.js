@@ -1,4 +1,4 @@
-let apiUrl = "https://sbaishop.com/api"
+let apiUrl = window.API_BASE
 
 document.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);

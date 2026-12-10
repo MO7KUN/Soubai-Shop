@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Fetch current settings
     const fetchSettings = async () => {
         try {
-            const response = await fetch('https://sbaishop.com/api/settings', {
+            const response = await fetch(window.API_BASE + '/settings', {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`,
@@ -62,7 +62,7 @@ async function updateSettings(data) {
         }
     });
     try {
-        const response = await fetch('https://sbaishop.com/api/settings', {
+        const response = await fetch(window.API_BASE + '/settings', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

@@ -80,7 +80,7 @@ function registerServiceWorkerAndSaveToken() {
 }
 
 function saveDeviceToken(notificationToken) {
-    fetch("https://sbaishop.com/api/notification/token", {
+    fetch(window.API_BASE + "/notification/token", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

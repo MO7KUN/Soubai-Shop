@@ -1,4 +1,4 @@
-let apiUrl = "https://sbaishop.com/api"
+let apiUrl = window.API_BASE
 
 // Check URL parameters on page load for edit mode
 document.addEventListener("DOMContentLoaded", function () {

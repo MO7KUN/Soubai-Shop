@@ -1,5 +1,5 @@
 // let apiUrl = "http://e_sahara.test/api"
-let apiUrl = "https://sbaishop.com/api"
+let apiUrl = window.API_BASE
 
 document.addEventListener('DOMContentLoaded', fetchOrdersStats())
 async function fetchOrdersStats() {

@@ -27,7 +27,7 @@ async function fetchProducts() {
 
   try {
     const data = await fetchWithRetry(
-      "https://sbaishop.com/api/website/products",
+      window.API_BASE + "/website/products",
       {
         method: "GET",
         headers: {

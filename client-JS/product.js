@@ -26,7 +26,7 @@ async function initializeProductPage() {
 
     if (!productId) throw new Error('Product ID not found');
 
-    const response = await fetch(`https://sbaishop.com/api/website/product/${productId}`);
+    const response = await fetch(`${window.API_BASE}/website/product/${productId}`);
     if (!response.ok) throw new Error('Product not found');
 
     currentProduct = await response.json();
@@ -157,7 +157,14 @@ async function updateCartDisplay() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initializeProductPage();
+    initializeProductPage().catch(err => {
+        console.error('Error loading product:', err);
+        const main = document.querySelector('main') || document.body;
+        const msg = document.createElement('div');
+        msg.className = 'container mx-auto px-4 py-12 text-center text-red-600';
+        msg.textContent = 'تعذر تحميل المنتج. يرجى المحاولة لاحقاً.';
+        main.prepend(msg);
+    });
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
         document.getElementById('mobileMenu').classList.toggle('hidden');
     });
@@ -169,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Add this function
 async function fetchSimilarProducts(categoryId) {
     try {
-        const response = await fetch(`https://sbaishop.com/api/website/category/${categoryId}`);
+        const response = await fetch(`${window.API_BASE}/website/category/${categoryId}`);
         if (!response.ok) throw new Error('Failed to fetch similar products');
         return await response.json();
     } catch (error) {

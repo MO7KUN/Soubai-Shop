@@ -13,7 +13,7 @@ async function initializeCart() {
         }
 
         // Fetch product details
-        const response = await fetch('https://sbaishop.com/api/website/getCartProdcuts', {
+        const response = await fetch(window.API_BASE + '/website/getCartProdcuts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ product_ids: productIds })
@@ -345,7 +345,7 @@ async function addCartEventListeners() {
 
 async function updateCartTotals(cartData) {
     // Create a Map for faster product lookups
-    const productMap = new Map(productsData.products.map(p => [p.id, p]));
+    const productMap = new Map((productsData.products || []).map(p => [p.id, p]));
 
     // Calculate subtotal using reduce
     const subtotal = cartData.reduce((acc, item) => {

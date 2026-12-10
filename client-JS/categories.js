@@ -53,7 +53,7 @@ async function fetchAllCategoriesWithProducts() {
   try {
     // First fetch all categories
     const categoriesResponse = await fetch(
-      "https://sbaishop.com/api/website/categories"
+      window.API_BASE + "/website/categories"
     );
     if (!categoriesResponse.ok) throw new Error("Failed to fetch categories");
 
@@ -93,7 +93,7 @@ async function fetchAllCategoriesWithProducts() {
       // Fetch products for this category
       try {
         const productsResponse = await fetch(
-          `https://sbaishop.com/api/website/category/${category.id}`
+          `${window.API_BASE}/website/category/${category.id}`
         );
         if (!productsResponse.ok)
           throw new Error(

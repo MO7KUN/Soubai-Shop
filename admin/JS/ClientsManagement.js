@@ -1,4 +1,4 @@
-let apiUrl = "https://sbaishop.com/api"
+let apiUrl = window.API_BASE
 
 function fetchClients(retryCount = 0) {
   fetch(apiUrl + "/clients", {
@@ -106,7 +106,7 @@ async function addClient() {
     return;
   }
 
-  fetch(apiUrl + apiUrl + "/client", {
+  fetch(apiUrl + "/client", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

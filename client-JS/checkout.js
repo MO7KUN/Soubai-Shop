@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         // Fetch product details
         const productIds = cart.map(item => item.id);
-        const response = await fetch('https://sbaishop.com/api/website/getCartProdcuts', {
+        const response = await fetch(window.API_BASE + '/website/getCartProdcuts', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -165,7 +165,7 @@ async function setupFormSubmission(checkoutData) {
             });
 
             // Send order to API
-            const response = await fetch('https://sbaishop.com/api/website/order', {
+            const response = await fetch(window.API_BASE + '/website/order', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

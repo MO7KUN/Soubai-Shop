@@ -90,7 +90,7 @@ async function fetchFeaturedProducts() {
   showLoadingIndicator();
 
   return fetchWithRetry(
-    "https://sbaishop.com/api/website/featured-products?limit=4",
+    window.API_BASE + "/website/featured-products?limit=4",
     {
       method: "GET",
       headers: {
@@ -449,7 +449,7 @@ async function fetchDiscountedProducts() {
   showLoadingIndicator("promotions-grid");
 
   return fetchWithRetry(
-    "https://sbaishop.com/api/website/discounted-products?limit=3",
+    window.API_BASE + "/website/discounted-products?limit=3",
     {
       method: "GET",
       headers: {
@@ -595,7 +595,7 @@ async function fetchCategories() {
   document.querySelector(".swiper-container").style.display = "none";
   document.getElementById("Categories-error-message").classList.add("hidden");
 
-  fetch("https://sbaishop.com/api/website/categories", {
+  fetch(window.API_BASE + "/website/categories", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

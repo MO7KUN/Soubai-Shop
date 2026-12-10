@@ -1,5 +1,5 @@
 function logout() {
-    fetch('https://sbaishop.com/api/logout', {
+    fetch(window.API_BASE + '/logout', {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,

@@ -31,7 +31,7 @@
             }
 
             try {
-                const response = await fetch(`https://sbaishop.com/api/website/category/${categoryId}`);
+                const response = await fetch(`${window.API_BASE}/website/category/${categoryId}`);
                 if (!response.ok) {
                     throw new Error('Failed to fetch products');
                 }
