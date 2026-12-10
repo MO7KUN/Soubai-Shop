@@ -106,14 +106,17 @@ async function fetchFeaturedProducts() {
         throw new Error("Invalid data structure");
       }
 
-      // Check if the response is empty
+      // No featured products yet is a normal state, not an error.
+      // (Featured = products in the category "منتجاتنا المميزة".)
       if (data.length === 0) {
+        const grid = document.getElementById("Products-grid");
+        if (grid) grid.innerHTML = ""; // remove the loading spinner
         const errormessage = document.getElementById("Products-error-message");
         if (errormessage) {
-          errormessage.textContent = "لا توجد فئات متاحة حالياً";
+          errormessage.textContent = "لا توجد منتجات مميزة حالياً";
           errormessage.classList.remove("hidden");
         }
-        throw new Error("No products available");
+        return [];
       }
 
       // Store products globally
@@ -471,7 +474,8 @@ async function fetchDiscountedProducts() {
           errormessage.textContent = "لا توجد عروض متاحة حالياً";
           errormessage.classList.remove("hidden");
         }
-        throw new Error("No promotions available");
+        // No discounted products is a normal state, not an error
+        return [];
       }
 
       // Merge with existing products
